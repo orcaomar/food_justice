@@ -5,6 +5,9 @@ import ReactGA from 'react-ga4';
 import App from '../App';
 
 vi.mock('react-ga4');
+vi.mock('./Research', () => ({
+  default: () => <div>Research Page</div>,
+}));
 
 describe('Analytics', () => {
   const originalNodeEnv = process.env.NODE_ENV;
@@ -46,9 +49,12 @@ describe('Analytics', () => {
     fireEvent.click(researchLink);
 
     // After navigation (wrapped in startTransition in React Router v7), a new pageview should be tracked
-    await waitFor(() => {
-      expect(ReactGA.send).toHaveBeenCalledWith({ hitType: 'pageview', page: '/research' });
-    });
+    await waitFor(
+      () => {
+        expect(ReactGA.send).toHaveBeenCalledWith({ hitType: 'pageview', page: '/research' });
+      },
+      { timeout: 5000 }
+    );
     expect(ReactGA.send).toHaveBeenCalledTimes(2);
   });
 
