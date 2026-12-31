@@ -17,10 +17,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: './food-justice-research/.node-version'
           cache: 'npm'
           cache-dependency-path: ./food-justice-research/package-lock.json
       - name: Install dependencies
         run: npm ci
       - name: Run tests
-        run: npm run test
+        run: npm run test -- --run
+      - name: Build production bundle
+        run: npm run build
+      - name: Security audit (production)
+        run: npm audit --omit=dev --audit-level=high

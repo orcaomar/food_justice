@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, within } from '@testing-library/react';
+import { render, fireEvent, within, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ReactGA from 'react-ga4';
 import App from '../App';
@@ -29,7 +29,7 @@ describe('Analytics', () => {
     expect(ReactGA.initialize).toHaveBeenCalledTimes(1);
   });
 
-  test('tracks pageview on route change in production', () => {
+  test('tracks pageview on route change in production', async () => {
     process.env.NODE_ENV = 'production';
     const { getByRole } = render(
       <MemoryRouter initialEntries={['/']}>
@@ -45,8 +45,10 @@ describe('Analytics', () => {
     const researchLink = within(header).getByText(/research/i);
     fireEvent.click(researchLink);
 
-    // After navigation, a new pageview should be tracked
-    expect(ReactGA.send).toHaveBeenCalledWith({ hitType: 'pageview', page: '/research' });
+    // After navigation (wrapped in startTransition in React Router v7), a new pageview should be tracked
+    await waitFor(() => {
+      expect(ReactGA.send).toHaveBeenCalledWith({ hitType: 'pageview', page: '/research' });
+    });
     expect(ReactGA.send).toHaveBeenCalledTimes(2);
   });
 
